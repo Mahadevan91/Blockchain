@@ -7,16 +7,26 @@ class Block{
         this.data = data;
         this.previousHash = previousHash;
         this.hash = this.calculateHash();
+        this.nonce = 0;
     }
 
     calculateHash(){
-        return SHA256(this.index + this.timeStamp + this.previousHash + JSON.stringify(this.data)  ).toString();
+        return SHA256(this.index + this.timeStamp + this.previousHash + JSON.stringify(this.data)  + this.nonce).toString();
+    }
+
+    mineBlock(difficulty){
+        while(this.hash.substring(0,difficulty) !== Array(difficulty + 1).join("0")){
+            this.nonce++;
+            this.hash = this.calculateHash();
+        }
+        console.log('mined block - ' + this.hash);
     }
 }
 
 class Blockchain{
     constructor(){
         this.chain = [this.createGenesisBlock()];
+        this.difficulty = 4;
     }
 
     createGenesisBlock(){
@@ -29,7 +39,8 @@ class Blockchain{
 
     addBlock(newBlock){
         newBlock.previousHash = this.getLatestBlock().hash;
-        newBlock.hash = newBlock.calculateHash();
+        // newBlock.hash = newBlock.calculateHash();
+        newBlock.mineBlock(this.difficulty);
         this.chain.push(newBlock);
     }
 
@@ -55,15 +66,15 @@ let bc = new Blockchain();
 bc.addBlock(new Block(1,'29/01.2026','BlockChain Creation'));
 bc.addBlock(new Block(2,'30/01.2026','Project implementation'));
 
+// // console.log(JSON.stringify(bc, null, 2));
+
+// bc.chain[1].data = 'Helo World';
+// // bc.chain[1].hash = bc.chain[1].calculateHash();
+
+// // console.log(JSON.stringify(bc, null, 2));
+
+// console.log('validate Block: ' + bc.isValidBlock());
+// // console.log(bc);
 // console.log(JSON.stringify(bc, null, 2));
-
-bc.chain[1].data = 'Helo World';
-// bc.chain[1].hash = bc.chain[1].calculateHash();
-
-// console.log(JSON.stringify(bc, null, 2));
-
-console.log('validate Block: ' + bc.isValidBlock());
-// console.log(bc);
-console.log(JSON.stringify(bc, null, 2));
 
 
